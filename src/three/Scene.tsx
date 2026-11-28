@@ -1,12 +1,12 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Billboard, Environment, Lightformer, useTexture } from '@react-three/drei';
+import { Billboard, Environment, Lightformer, Sparkles, useProgress, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { characters, techStack, type CharacterId } from '../data/content';
 import { loadModel, type Model } from './models';
 import { bus, isPhone, pointer, pose, reducedMotion, type Gesture } from '../shared';
 
-type Props = { selected: CharacterId; active: boolean; onReady: () => void; onBusy: (b: boolean) => void };
+type Props = { selected: CharacterId; active: boolean; onReady: () => void; onBusy: (b: boolean) => void; onProgress: (p: number) => void };
 
 const { damp, clamp } = THREE.MathUtils;
 const easeOutBack = (t: number) => 1 + 2.70158 * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2);
@@ -50,7 +50,7 @@ function Rig({ model, cfg, phone }: { model: Model; cfg: Cfg; phone: boolean }) 
   const ring = useRef<THREE.Mesh>(null!);
   const viewport = useThree((s) => s.viewport);
   const still = useMemo(reducedMotion, []);
-  const disc = useMemo(() => new THREE.Color(cfg.accent).lerp(new THREE.Color('#14120f'), 0.86), [cfg.accent]);
+  const disc = useMemo(() => new THREE.Color(cfg.accent).lerp(new THREE.Color('#0c0b09'), 0.88), [cfg.accent]);
   const look = useRef({ x: 0, y: 0 });
   const intro = useRef(still ? 1 : 0);
   const prev = useRef({ x: pose.x, y: pose.y });
@@ -169,6 +169,11 @@ function Rig({ model, cfg, phone }: { model: Model; cfg: Cfg; phone: boolean }) 
         <circleGeometry args={[0.38, 64]} />
         <meshBasicMaterial color={disc} toneMapped={false} />
       </mesh>
+      <mesh position={[0, 0.56, -0.44]}>
+        <ringGeometry args={[0.395, 0.4, 96]} />
+        <meshBasicMaterial color="#c8a96b" toneMapped={false} />
+      </mesh>
+      {!phone && !still && <Sparkles count={40} scale={[1.5, 1.7, 0.8]} position={[0, 0.55, 0]} size={3} speed={0.25} color="#c8a96b" opacity={0.8} />}
       {!phone && (
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
         <ringGeometry args={[0.3, 0.315, 64, 1, 0, Math.PI * 1.6]} />
@@ -184,7 +189,7 @@ function Rig({ model, cfg, phone }: { model: Model; cfg: Cfg; phone: boolean }) 
   );
 }
 
-function Stage({ selected, onReady, onBusy }: Omit<Props, 'active'>) {
+function Stage({ selected, onReady, onBusy }: Pick<Props, 'selected' | 'onReady' | 'onBusy'>) {
   const [shown, setShown] = useState<{ id: CharacterId; model: Model } | null>(null);
   const phone = useMemo(isPhone, []);
   const instant = useMemo(reducedMotion, []);
@@ -228,6 +233,9 @@ function Stage({ selected, onReady, onBusy }: Omit<Props, 'active'>) {
 
 export default function Scene(props: Props) {
   const phone = useMemo(isPhone, []);
+  const { progress } = useProgress();
+  const { onProgress } = props;
+  useEffect(() => onProgress(progress), [progress, onProgress]);
   useEffect(() => {
     const move = (e: PointerEvent) => {
       pointer.x = (e.clientX / innerWidth) * 2 - 1;

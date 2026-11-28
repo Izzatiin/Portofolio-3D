@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { characters, profile, type CharacterId } from './data/content';
+import { characters, profile, techStack, type CharacterId } from './data/content';
 import { hasWebGL, loadChoice, saveChoice } from './shared';
 import Loader from './ui/Loader';
 import Picker from './ui/Picker';
@@ -19,6 +19,7 @@ export default function App() {
   const [selected, setSelected] = useState<CharacterId>(loadChoice);
   const [ready, setReady] = useState(!webgl);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [active, setActive] = useState(true);
   const [current, setCurrent] = useState(SECTION_IDS[0]);
   const [menu, setMenu] = useState(false);
@@ -40,10 +41,10 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#about">Skip to content</a>
-      <Loader ready={ready} />
+      <Loader ready={ready} progress={progress} />
       {webgl && (
         <Suspense fallback={null}>
-          <Scene selected={selected} active={active} onReady={onReady} onBusy={setBusy} />
+          <Scene selected={selected} active={active} onReady={onReady} onBusy={setBusy} onProgress={setProgress} />
         </Suspense>
       )}
 
@@ -78,6 +79,13 @@ export default function App() {
 
       <main>
         <Hero />
+        <div className="marquee" aria-hidden="true">
+          <div className="marquee-track">
+            {[0, 1].map((n) =>
+              [...profile.roles, ...techStack.map((t) => t.name)].map((w) => <span key={`${n}-${w}`}>{w}</span>),
+            )}
+          </div>
+        </div>
         <About />
         <Projects />
         <Contact />

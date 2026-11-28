@@ -9,7 +9,7 @@ type Pose = { x: number; y: number; h: number };
 // x, y: fraction of half the viewport (0 = centre). h: character height as fraction of viewport height.
 const DESKTOP: Record<string, Pose> = {
   home: { x: 0.56, y: -0.04, h: 0.74 },
-  about: { x: -0.52, y: -0.06, h: 0.62 },
+  about: { x: -0.58, y: -0.06, h: 0.62 },
   projects: { x: 0.68, y: -0.08, h: 0.52 },
   contact: { x: 0.64, y: -0.04, h: 0.68 },
 };

@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import emailjs from '@emailjs/browser';
 import { about, CV_URL, EMAILJS, profile, projects, socials, timeline } from '../data/content';
 import { bus, reducedMotion } from '../shared';
 import Icon from './Icon';
@@ -143,6 +142,7 @@ export function Contact() {
     setSending(true);
     setStatus(null);
     try {
+      const { default: emailjs } = await import('@emailjs/browser');
       await emailjs.sendForm(EMAILJS.serviceId, EMAILJS.templateId, form, { publicKey: EMAILJS.publicKey });
       setStatus({ ok: true, msg: 'Message sent successfully!' });
       form.reset();

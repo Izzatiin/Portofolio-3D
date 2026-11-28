@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useProgress } from '@react-three/drei';
 
-export default function Loader({ ready }: { ready: boolean }) {
-  const { progress } = useProgress();
+export default function Loader({ ready, progress }: { ready: boolean; progress: number }) {
   const [gone, setGone] = useState(false);
   const pct = ready ? 100 : Math.min(99, Math.round(progress));
 
