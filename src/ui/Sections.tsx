@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import gsap from 'gsap';
 import { about, CV_URL, EMAILJS, profile, projects, socials, timeline } from '../data/content';
 import { bus, reducedMotion } from '../shared';
 import Icon from './Icon';
@@ -17,19 +18,49 @@ function Roles() {
   );
 }
 
+/** Ticker that speeds up with scroll velocity; static under reduced motion. */
+export function Marquee({ words }: { words: string[] }) {
+  const track = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (reducedMotion()) return;
+    let x = 0;
+    let boost = 0;
+    let last = scrollY;
+    const tick = (_: number, dt: number) => {
+      const v = scrollY - last;
+      last = scrollY;
+      boost += (Math.max(-60, Math.min(60, v)) * 0.6 - boost) * 0.1;
+      const half = track.current!.scrollWidth / 2;
+      x = (x - (0.045 * dt + boost)) % half;
+      track.current!.style.transform = `translate3d(${x}px,0,0)`;
+    };
+    gsap.ticker.add(tick);
+    return () => gsap.ticker.remove(tick);
+  }, []);
+  return (
+    <div className="marquee" aria-hidden="true">
+      <div className="marquee-track" ref={track}>
+        {[0, 1].map((n) => words.map((w) => <span key={`${n}-${w}`}>{w}</span>))}
+      </div>
+    </div>
+  );
+}
+
 export function Hero() {
   const [first, ...rest] = profile.name.split(' ');
   return (
     <section id="home" className="hero" aria-labelledby="hero-title">
       <div className="hero-text">
         <p className="kicker">{profile.greeting}</p>
-        <h1 id="hero-title">
-          <span>{first}</span>
-          <span>{rest.slice(0, 1)}</span>
-          <span>
-            {rest.slice(1)}
-            <i className="dot">.</i>
-          </span>
+        <h1 id="hero-title" aria-label={profile.name}>
+          {[first, rest[0], rest.slice(1).join(' ')].map((w, wi) => (
+            <span key={w} className="word" aria-hidden="true">
+              {[...w].map((c, i) => (
+                <i key={i} style={{ ['--i' as string]: wi * 5 + i }}>{c}</i>
+              ))}
+              {wi === 2 && <i className="dot" style={{ ['--i' as string]: 16 }}>.</i>}
+            </span>
+          ))}
         </h1>
         <p className="hero-sub">
           {profile.headline} <span aria-hidden="true">/</span> <Roles />
@@ -109,7 +140,16 @@ export function Projects() {
         <h2 id="projects-title" data-reveal>My Projects</h2>
         <ol className="project-list">
           {projects.map((p, i) => (
-            <li key={p.title} className="project" data-reveal>
+            <li
+              key={p.title}
+              className="project"
+              data-reveal
+              onPointerMove={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+                e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+              }}
+            >
               <span className="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <div className="project-main">
                 <h3>{p.title}</h3>

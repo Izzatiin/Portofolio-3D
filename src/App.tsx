@@ -3,7 +3,8 @@ import { characters, profile, techStack, type CharacterId } from './data/content
 import { hasWebGL, loadChoice, saveChoice } from './shared';
 import Loader from './ui/Loader';
 import Picker from './ui/Picker';
-import { About, Contact, Hero, Projects } from './ui/Sections';
+import Effects from './ui/Effects';
+import { About, Contact, Hero, Marquee, Projects } from './ui/Sections';
 import { SECTION_IDS, useScrollPose } from './ui/useScrollPose';
 
 const Scene = lazy(() => import('./three/Scene'));
@@ -41,6 +42,7 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#about">Skip to content</a>
+      <Effects />
       <Loader ready={ready} progress={progress} />
       {webgl && (
         <Suspense fallback={null}>
@@ -79,13 +81,7 @@ export default function App() {
 
       <main>
         <Hero />
-        <div className="marquee" aria-hidden="true">
-          <div className="marquee-track">
-            {[0, 1].map((n) =>
-              [...profile.roles, ...techStack.map((t) => t.name)].map((w) => <span key={`${n}-${w}`}>{w}</span>),
-            )}
-          </div>
-        </div>
+        <Marquee words={[...profile.roles, ...techStack.map((t) => t.name)]} />
         <About />
         <Projects />
         <Contact />

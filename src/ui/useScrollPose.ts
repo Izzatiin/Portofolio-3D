@@ -55,12 +55,21 @@ export function useScrollPose(setActive: (v: boolean) => void, setCurrent: (id: 
 
         if (!calm) {
           gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+            const heading = el.tagName === 'H2';
             gsap.from(el, {
-              y: 36,
+              y: heading ? 70 : 36,
               opacity: 0,
-              duration: 0.9,
+              ...(heading ? { clipPath: 'inset(0 0 100% 0)' } : {}),
+              duration: heading ? 1.2 : 0.9,
               ease: 'power3.out',
               scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+            });
+          });
+          gsap.utils.toArray<HTMLElement>('.about figure img, .project img').forEach((el) => {
+            gsap.fromTo(el, { yPercent: -7 }, {
+              yPercent: 7,
+              ease: 'none',
+              scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true },
             });
           });
         }

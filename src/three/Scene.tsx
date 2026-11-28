@@ -173,6 +173,7 @@ function Rig({ model, cfg, phone }: { model: Model; cfg: Cfg; phone: boolean }) 
         <ringGeometry args={[0.395, 0.4, 96]} />
         <meshBasicMaterial color="#c8a96b" toneMapped={false} />
       </mesh>
+      {!phone && !still && <Sparkles count={14} scale={[3.2, 2.4, 1.4]} position={[0, 0.5, -0.3]} size={16} speed={0.12} color="#c8a96b" opacity={0.16} />}
       {!phone && !still && <Sparkles count={40} scale={[1.5, 1.7, 0.8]} position={[0, 0.55, 0]} size={3} speed={0.25} color="#c8a96b" opacity={0.8} />}
       {!phone && (
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
@@ -190,11 +191,21 @@ function Rig({ model, cfg, phone }: { model: Model; cfg: Cfg; phone: boolean }) 
 }
 
 function Stage({ selected, onReady, onBusy }: Pick<Props, 'selected' | 'onReady' | 'onBusy'>) {
+  const rim = useRef<THREE.DirectionalLight>(null!);
   const [shown, setShown] = useState<{ id: CharacterId; model: Model } | null>(null);
   const phone = useMemo(isPhone, []);
   const instant = useMemo(reducedMotion, []);
   const cfg = characters.find((c) => c.id === (shown?.id ?? selected))!;
   const accent = cfg.accent;
+
+  // Camera drifts with the cursor so disc, figure and orbit separate in depth; rim light breathes.
+  useFrame(({ camera, clock }, dt) => {
+    if (instant || phone) return;
+    camera.position.x = damp(camera.position.x, pointer.x * 0.25, 3, dt);
+    camera.position.y = damp(camera.position.y, pointer.y * 0.14, 3, dt);
+    camera.lookAt(0, 0, 0);
+    rim.current.intensity = 3 + Math.sin(clock.elapsedTime * 0.8);
+  });
 
   useEffect(() => {
     if (shown?.id === selected) return;
@@ -218,7 +229,7 @@ function Stage({ selected, onReady, onBusy }: Pick<Props, 'selected' | 'onReady'
     <>
       <hemisphereLight args={['#fff4e0', '#3a3228', phone ? 1.8 : 0.9]} />
       <directionalLight position={[2, 3, 4]} intensity={phone ? 2.6 : 2.2} />
-      <directionalLight position={[-3, 2, -2]} intensity={3} color={accent} />
+      <directionalLight ref={rim} position={[-3, 2, -2]} intensity={3} color={accent} />
       {!phone && (
         <Environment resolution={64} environmentIntensity={1.3}>
           <Lightformer form="rect" intensity={4} position={[0, 4, 3]} scale={[8, 3, 1]} />
