@@ -1,9 +1,11 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { characters, profile, techStack, type CharacterId } from './data/content';
 import { hasWebGL, loadChoice, saveChoice } from './shared';
 import Loader from './ui/Loader';
 import Picker from './ui/Picker';
 import Effects from './ui/Effects';
+import SoundToggle from './ui/SoundToggle';
+import { sfx } from './sound';
 import { About, Contact, Hero, Marquee, Projects } from './ui/Sections';
 import { SECTION_IDS, useScrollPose } from './ui/useScrollPose';
 
@@ -25,12 +27,16 @@ export default function App() {
   const [current, setCurrent] = useState(SECTION_IDS[0]);
   const [menu, setMenu] = useState(false);
 
+  const firstPick = useRef(true);
+
   useScrollPose(setActive, setCurrent);
 
   useEffect(() => {
     const accent = characters.find((c) => c.id === selected)!.accent;
     document.documentElement.style.setProperty('--accent', accent);
     saveChoice(selected);
+    if (firstPick.current) firstPick.current = false;
+    else sfx.chime();
   }, [selected]);
 
   useEffect(() => {
@@ -76,7 +82,10 @@ export default function App() {
             ))}
           </ul>
         </nav>
-        <Picker selected={selected} busy={busy} onSelect={setSelected} />
+        <div className="nav-tools">
+          <SoundToggle />
+          <Picker selected={selected} busy={busy} onSelect={setSelected} />
+        </div>
       </header>
 
       <main>

@@ -1,20 +1,41 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { reducedMotion } from '../shared';
+import { installUiSounds, sfx } from '../sound';
 
-/** Scroll progress line (always) plus gold cursor ring and magnetic buttons (mouse + motion allowed only). */
+/** Scroll progress line and UI sounds (always) plus gold cursor ring and magnetic buttons (mouse + motion allowed only). */
 export default function Effects() {
   const ring = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
+    const offSounds = installUiSounds();
+    let lastY = root.scrollTop;
+    let lastT = performance.now();
+    let travel = 0;
+    let lastWhoosh = 0;
     const onScroll = () => {
-      bar.current!.style.transform = `scaleX(${root.scrollTop / Math.max(1, root.scrollHeight - root.clientHeight)})`;
+      const y = root.scrollTop;
+      bar.current!.style.transform = `scaleX(${y / Math.max(1, root.scrollHeight - root.clientHeight)})`;
+      // One swoosh per ~260px of travel (at most every 600 ms), louder the faster the scroll.
+      const now = performance.now();
+      const dy = y - lastY;
+      travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
+      if (Math.abs(travel) > 260 && now - lastWhoosh > 600) {
+        sfx.whoosh(travel > 0 ? 'down' : 'up', Math.min(1, Math.abs(dy) / Math.max(1, now - lastT) / 3));
+        travel = 0;
+        lastWhoosh = now;
+      }
+      lastY = y;
+      lastT = now;
     };
     addEventListener('scroll', onScroll, { passive: true });
     onScroll();
-    const cleanup = () => removeEventListener('scroll', onScroll);
+    const cleanup = () => {
+      offSounds();
+      removeEventListener('scroll', onScroll);
+    };
     if (reducedMotion() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return cleanup;
 
     const el = ring.current!;
