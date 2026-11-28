@@ -21,7 +21,7 @@ function Orbit() {
     const t = still ? 0 : clock.elapsedTime * 0.35;
     group.current.children.forEach((c, i) => {
       const a = t + (i / techStack.length) * Math.PI * 2;
-      c.position.set(Math.cos(a) * 0.5, 0.52 + Math.sin(a * 1.5) * 0.14, Math.sin(a) * 0.45);
+      c.position.set(Math.cos(a) * 0.42, 0.52 + Math.sin(a * 1.5) * 0.14, Math.sin(a) * 0.45);
     });
   });
   return (
@@ -126,9 +126,10 @@ function Rig({ model, cfg, phone }: { model: Model; cfg: Cfg; phone: boolean }) 
     const g = root.current;
     intro.current = Math.min(1, intro.current + dt / 0.9);
     const k = easeOutBack(intro.current);
-    const h = Math.max(pose.h * viewport.height * k, 0.0001);
+    // Cap height by width so body + orbit (about 1.05 x height wide) stay inside the viewport.
+    const h = Math.max(Math.min(pose.h * viewport.height, viewport.width * (phone ? 0.9 : 0.45)) * k, 0.0001);
     g.scale.setScalar(h);
-    const reach = viewport.width / 2 - 0.3 * h; // keep the body inside the viewport on narrow windows
+    const reach = viewport.width / 2 - 0.56 * h * (phone ? 0.8 : 1);
     const px = clamp((pose.x * viewport.width) / 2, -reach, reach);
     g.position.set(px, (pose.y * viewport.height) / 2 - h / 2, 0);
     if (still) return;
@@ -154,7 +155,7 @@ function Rig({ model, cfg, phone }: { model: Model; cfg: Cfg; phone: boolean }) 
     bend(head, a.head, -y * 0.3, x * 0.55);
     bend(neck, a.neck, -y * 0.15, x * 0.3);
     bend(spine, a.spine, 0, x * 0.12);
-    ring.current.rotation.z += dt * 0.4;
+    if (ring.current) ring.current.rotation.z += dt * 0.4;
   });
 
   return (
@@ -168,10 +169,12 @@ function Rig({ model, cfg, phone }: { model: Model; cfg: Cfg; phone: boolean }) 
         <circleGeometry args={[0.38, 64]} />
         <meshBasicMaterial color={disc} toneMapped={false} />
       </mesh>
+      {!phone && (
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
         <ringGeometry args={[0.3, 0.315, 64, 1, 0, Math.PI * 1.6]} />
         <meshBasicMaterial color={cfg.accent} side={THREE.DoubleSide} />
       </mesh>
+      )}
       <Suspense fallback={null}>
         <group scale={phone ? 0.8 : 1}>
           <Orbit />

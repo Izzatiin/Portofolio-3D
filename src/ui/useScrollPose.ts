@@ -13,7 +13,7 @@ const DESKTOP: Record<string, Pose> = {
   projects: { x: 0.68, y: -0.08, h: 0.52 },
   contact: { x: 0.64, y: -0.04, h: 0.68 },
 };
-const PHONE_HOME: Pose = { x: 0, y: 0.34, h: 0.36 };
+const PHONE_HOME: Pose = { x: 0, y: 0.4, h: 0.32 };
 export const SECTION_IDS = ['home', 'about', 'projects', 'contact'];
 
 export function useScrollPose(setActive: (v: boolean) => void, setCurrent: (id: string) => void) {

@@ -73,6 +73,7 @@ export default function App() {
             ))}
           </ul>
         </nav>
+        <Picker selected={selected} busy={busy} onSelect={setSelected} />
       </header>
 
       <main>
@@ -81,8 +82,6 @@ export default function App() {
         <Projects />
         <Contact />
       </main>
-
-      <Picker selected={selected} busy={busy} onSelect={setSelected} />
     </>
   );
 }
